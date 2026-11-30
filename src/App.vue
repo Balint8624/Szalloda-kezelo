@@ -1,4 +1,7 @@
 <script setup>
+import Filter from './components/Filter.vue';
+import Rooms from './components/Rooms.vue';
+
 
 </script>
 
@@ -45,9 +48,11 @@
     </header>
 
     <main class="p-5">
-        <p class="attekintes fs-6">áttekintés</p>
-        <h2>Szobák elérhetősége</h2>
-        <p class="fs-6">Válasszon időszakot a pontos foglaltság megtekintéséhez</p>
+        <Filter />
+
+        <Rooms />
+    
+    
     </main>
 </template>
 
@@ -94,11 +99,6 @@ a {
     margin-right: 10%;
     height: fit-content;
     align-content: center;
-}
-
-.attekintes {
-    font-variant: small-caps;
-    font-weight: bold;
 }
 
 </style>
