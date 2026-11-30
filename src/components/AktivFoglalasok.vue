@@ -45,11 +45,7 @@ function foglalasTorlese(foglalas) {
             </div>
             <label class="search-field">
                 <span class="visually-hidden">Keresés vendég neve alapján</span>
-                <input
-                    v-model="keresesiSzoveg"
-                    type="search"
-                    placeholder="Keresés vendégnév alapján..."
-                >
+                <input v-model="keresesiSzoveg" type="search" placeholder="Keresés vendégnév alapján...">
             </label>
         </div>
 
@@ -62,6 +58,7 @@ function foglalasTorlese(foglalas) {
                         <th scope="col">Szoba</th>
                         <th scope="col">Időszak</th>
                         <th scope="col">Fő</th>
+                        <th scope="col">Végösszeg</th>
                         <th scope="col"><span class="visually-hidden">Műveletek</span></th>
                     </tr>
                 </thead>
@@ -72,7 +69,8 @@ function foglalasTorlese(foglalas) {
                         <td>
                             <span class="room-number">{{ foglalas.getSzobaszam() }}</span>
                             <span class="room-type">
-                                {{ hotelStore.szobak.find((szoba) => szoba.getSzam() === foglalas.getSzobaszam())?.getTipus() }}
+                                {{hotelStore.szobak.find((szoba) => szoba.getSzam() ===
+                                    foglalas.getSzobaszam())?.getTipus() }}
                             </span>
                         </td>
                         <td class="date-range">
@@ -82,21 +80,23 @@ function foglalasTorlese(foglalas) {
                         </td>
                         <td>{{ foglalas.getVedegszam() }}</td>
                         <td>
+                            <span>{{
+                                foglalas.getVedegszam() *
+                                (hotelStore.szobak.find(
+                                    (szoba) => szoba.getSzam() === foglalas.getSzobaszam()
+                                )?.getAr() ?? 0)
+                                }} Ft</span>
+                        </td>
+                        <td>
                             <div class="reservation-actions">
-                                <button
-                                    type="button"
-                                    class="action-button edit-button"
+                                <button type="button" class="action-button edit-button"
                                     :aria-label="`${foglalas.getNev()} foglalásának módosítása`"
-                                    @click="emit('edit-reservation', foglalas)"
-                                >
+                                    @click="emit('edit-reservation', foglalas)">
                                     ✎
                                 </button>
-                                <button
-                                    type="button"
-                                    class="action-button delete-button"
+                                <button type="button" class="action-button delete-button"
                                     :aria-label="`${foglalas.getNev()} foglalásának törlése`"
-                                    @click="foglalasTorlese(foglalas)"
-                                >
+                                    @click="foglalasTorlese(foglalas)">
                                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                                         <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
                                     </svg>
@@ -106,7 +106,8 @@ function foglalasTorlese(foglalas) {
                     </tr>
                     <tr v-if="!aktivFoglalasok.length">
                         <td colspan="6" class="empty-state">
-                            {{ keresesiSzoveg ? "Nincs a keresésnek megfelelő aktív foglalás." : "Nincs aktív foglalás." }}
+                            {{ keresesiSzoveg ? "Nincs a keresésnek megfelelő aktív foglalás." : "Nincs aktív foglalás."
+                            }}
                         </td>
                     </tr>
                 </tbody>
