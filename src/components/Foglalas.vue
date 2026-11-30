@@ -384,4 +384,162 @@ function rogzitFoglalast() {
         grid-template-columns: 1fr;
     }
 }
+
+.booking-section {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 30px;
+    max-width: none;
+    margin: 0;
+    padding: 22px;
+    border-radius: 0;
+    background: transparent;
+}
+
+.booking-section .eyebrow {
+    color: #687e68;
+    font-size: 0.6rem;
+    letter-spacing: 0.13em;
+}
+
+.booking-section .booking-intro h2 {
+    max-width: 360px;
+    margin: 0 0 12px;
+    color: #2e342e;
+    font-family: inherit;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+}
+
+.booking-section .booking-description,
+.booking-section .form-hint {
+    color: #777e77;
+    font-size: 0.75rem;
+}
+
+.booking-section .booking-intro ul {
+    gap: 10px;
+    margin-top: 20px;
+    color: #555d55;
+    font-size: 0.72rem;
+}
+
+.booking-section .booking-intro li::before {
+    color: #52715a;
+}
+
+.booking-section .booking-form {
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid #e3e5de;
+    border-radius: 7px;
+    background: #f8f8f5;
+    box-shadow: none;
+}
+
+.booking-section .booking-form h2 {
+    margin: -7px 0 0;
+    color: #2e342e;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.booking-section .form-hint {
+    margin: -7px 0 1px;
+}
+
+.booking-section .booking-form label {
+    gap: 5px;
+    color: #5f665f;
+    font-size: 0.68rem;
+}
+
+.booking-section .booking-form input,
+.booking-section .booking-form select {
+    min-height: 37px;
+    padding: 7px 9px;
+    border-color: #d7dad3;
+    border-radius: 5px;
+    background: #fff;
+    color: #313831;
+    color-scheme: light;
+    font-size: 0.74rem;
+}
+
+.booking-section .booking-form input::placeholder {
+    color: #8a9089;
+}
+
+.booking-section .form-row {
+    gap: 11px;
+}
+
+.booking-section .form-message {
+    font-size: 0.72rem;
+}
+
+.booking-section .form-message.error {
+    color: #a8514a;
+}
+
+.booking-section .form-message.success {
+    color: #4a694d;
+}
+
+.booking-section .form-actions {
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.booking-section .form-actions button {
+    min-height: 39px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.booking-section .submit-booking {
+    border: 1px solid #345342;
+    background: #345342;
+    color: #fff;
+}
+
+.booking-section .submit-booking:hover {
+    transform: translateY(-1px);
+    background: #284335;
+}
+
+.booking-section .cancel-edit {
+    border: 1px solid #d6d9d2;
+    background: #fff;
+    color: #555d55;
+}
+
+.booking-section .cancel-edit:hover {
+    border-color: #aeb8ac;
+    background: #f1f3ee;
+}
+
+@media (max-width: 760px) {
+    .booking-section {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .booking-section {
+        margin-top: 0;
+        padding: 14px;
+    }
+
+    .booking-section .booking-form {
+        padding: 15px;
+    }
+}
 </style>

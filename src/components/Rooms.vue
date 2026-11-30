@@ -75,7 +75,6 @@ const szurtSzobak = computed(() => hotelStore.szobak.filter((szoba) => {
                 :class="{ occupied: !szabad(szoba) }"
             >
                 <div class="room-card-top">
-                    <span class="room-icon" aria-hidden="true">⌂</span>
                     <span class="room-status" :class="{ occupied: !szabad(szoba) }">
                         {{ szabad(szoba) ? "● Szabad" : "● Foglalt" }}
                     </span>
@@ -203,21 +202,6 @@ const szurtSzobak = computed(() => hotelStore.szobak.filter((szoba) => {
     margin-bottom: 12px;
 }
 
-.room-icon {
-    display: grid;
-    width: 34px;
-    height: 34px;
-    place-items: center;
-    border-radius: 10px;
-    background: #e8f2ef;
-    color: #27775e;
-}
-
-.room-card.occupied .room-icon {
-    background: #f9e9e6;
-    color: #a64c3c;
-}
-
 .room-status {
     padding: 5px 8px;
     border-radius: 20px;
@@ -290,6 +274,181 @@ const szurtSzobak = computed(() => hotelStore.szobak.filter((szoba) => {
 @media (max-width: 520px) {
     .room-grid,
     .room-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+.rooms-section {
+    max-width: none;
+    margin: 0;
+}
+
+.rooms-section .rooms-heading {
+    margin-bottom: 18px;
+}
+
+.rooms-section .rooms-heading h2 {
+    margin-bottom: 5px;
+    color: #2e342e;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.rooms-section .rooms-heading > p:last-child {
+    color: #777e77;
+    font-size: 0.75rem;
+}
+
+.rooms-section .eyebrow,
+.rooms-section .room-type {
+    color: #687e68;
+    font-size: 0.6rem;
+    letter-spacing: 0.13em;
+}
+
+.rooms-section .room-filters {
+    grid-template-columns: repeat(3, minmax(130px, 1fr)) auto;
+    gap: 11px;
+    margin-bottom: 16px;
+    padding: 13px;
+    border: 1px solid #e3e5de;
+    border-radius: 7px;
+    background: #f8f8f5;
+}
+
+.rooms-section .room-filters label:not(.available-filter) {
+    gap: 5px;
+    color: #5f665f;
+    font-size: 0.68rem;
+}
+
+.rooms-section .room-filters input[type="date"],
+.rooms-section .room-filters select {
+    min-height: 36px;
+    padding: 7px 9px;
+    border-color: #d7dad3;
+    border-radius: 5px;
+    background: #fff;
+    color: #313831;
+    color-scheme: light;
+    font-size: 0.72rem;
+}
+
+.rooms-section .available-filter {
+    gap: 7px;
+    padding-bottom: 9px;
+    color: #5f665f;
+    font-size: 0.68rem;
+}
+
+.rooms-section .available-filter input {
+    accent-color: #4c6a51;
+}
+
+.rooms-section .room-grid {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 11px;
+}
+
+.rooms-section .room-card {
+    padding: 14px;
+    border: 1px solid #e3e5de;
+    border-top: 2px solid #6b856b;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: none;
+    transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.rooms-section .room-card:hover {
+    transform: translateY(-2px);
+    border-color: #b9c3b6;
+}
+
+.rooms-section .room-card.occupied {
+    border-top-color: #c56e67;
+}
+
+.rooms-section .room-card-top {
+    justify-content: flex-end;
+    margin-bottom: 16px;
+}
+
+.rooms-section .room-status {
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #edf3e9;
+    color: #4a694d;
+    font-size: 0.61rem;
+    font-weight: 600;
+}
+
+.rooms-section .room-status.occupied {
+    background: #f8eeeb;
+    color: #a8514a;
+}
+
+.rooms-section .room-type {
+    margin-bottom: 4px;
+    color: #687e68;
+}
+
+.rooms-section .room-card h3 {
+    margin-bottom: 13px;
+    color: #303630;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 650;
+}
+
+.rooms-section .room-details {
+    margin-bottom: 14px;
+    color: #737a73;
+    font-size: 0.67rem;
+}
+
+.rooms-section .book-room-button {
+    padding: 9px;
+    border: 1px solid #345342;
+    border-radius: 5px;
+    background: #345342;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+
+.rooms-section .book-room-button:hover:not(:disabled) {
+    border-color: #284335;
+    background: #284335;
+}
+
+.rooms-section .book-room-button:disabled {
+    border-color: #e4e5e0;
+    background: #eeefec;
+    color: #777c75;
+    opacity: 1;
+}
+
+.rooms-section .empty-rooms {
+    padding: 24px;
+    border: 1px dashed #d4d8d0;
+    border-radius: 7px;
+    background: #f8f8f5;
+    color: #737a73;
+}
+
+@media (max-width: 850px) {
+    .rooms-section .room-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .rooms-section .room-grid,
+    .rooms-section .room-filters {
         grid-template-columns: 1fr;
     }
 }
