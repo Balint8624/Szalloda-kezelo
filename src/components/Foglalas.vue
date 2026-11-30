@@ -7,9 +7,13 @@ const props = defineProps({
         type: Number,
         default: null,
     },
+    reservationToEdit: {
+        type: Object,
+        default: null,
+    },
 });
 
-const emit = defineEmits(["reservation-added"]);
+const emit = defineEmits(["reservation-added", "reservation-updated", "edit-cancelled"]);
 const hotelStore = useHotelStore();
 
 const nev = ref("");
@@ -27,8 +31,8 @@ const valasztottSzoba = computed(() =>
 watch(
     () => props.initialRoomNumber,
     (roomNumber) => {
-        szobaszam.value = roomNumber === null ? "" : String(roomNumber);
         if (roomNumber !== null) {
+            szobaszam.value = String(roomNumber);
             hiba.value = "";
             siker.value = "";
         }
@@ -36,9 +40,43 @@ watch(
     { immediate: true }
 );
 
+function uritUrlap() {
+    nev.value = "";
+    szobaszam.value = "";
+    vendegszam.value = 1;
+    erkezes.value = "";
+    tavozas.value = "";
+    hiba.value = "";
+    siker.value = "";
+}
+
+watch(
+    () => props.reservationToEdit,
+    (foglalas) => {
+        if (!foglalas) {
+            uritUrlap();
+            return;
+        }
+
+        nev.value = foglalas.getNev();
+        szobaszam.value = String(foglalas.getSzobaszam());
+        vendegszam.value = foglalas.getVedegszam();
+        erkezes.value = foglalas.getErkezes();
+        tavozas.value = foglalas.getTavozas();
+        hiba.value = "";
+        siker.value = "";
+    },
+    { immediate: true }
+);
+
 function rogzitFoglalast() {
     hiba.value = "";
     siker.value = "";
+
+    if (!nev.value.trim()) {
+        hiba.value = "Adja meg a vendég nevét.";
+        return;
+    }
 
     if (!erkezes.value || !tavozas.value || tavozas.value <= erkezes.value) {
         hiba.value = "A távozás dátumának az érkezés után kell lennie.";
@@ -56,7 +94,8 @@ function rogzitFoglalast() {
     }
 
     const utkozoFoglalas = hotelStore.foglalasok.some((foglalas) =>
-        foglalas.getSzobaszam() === valasztottSzoba.value.getSzam()
+        foglalas.getId() !== props.reservationToEdit?.getId()
+        && foglalas.getSzobaszam() === valasztottSzoba.value.getSzam()
         && foglalas.getErkezes() < tavozas.value
         && foglalas.getTavozas() > erkezes.value
     );
@@ -66,26 +105,34 @@ function rogzitFoglalast() {
         return;
     }
 
-    const id = hotelStore.foglalasok.reduce(
-        (legnagyobbId, foglalas) => Math.max(legnagyobbId, foglalas.getId()),
-        0
-    ) + 1;
-
-    hotelStore.hozzaadFoglalast(
-        id,
+    const adatok = [
         nev.value.trim(),
         valasztottSzoba.value.getSzam(),
         erkezes.value,
         tavozas.value,
-        Number(vendegszam.value)
-    );
+        Number(vendegszam.value),
+    ];
 
+    if (props.reservationToEdit) {
+        const sikeresModositas = hotelStore.modositFoglalast(
+            props.reservationToEdit.getId(),
+            ...adatok
+        );
+        if (!sikeresModositas) {
+            hiba.value = "A módosítani kívánt foglalás már nem található.";
+            return;
+        }
+        emit("reservation-updated");
+        return;
+    }
+
+    const id = hotelStore.foglalasok.reduce(
+        (legnagyobbId, foglalas) => Math.max(legnagyobbId, foglalas.getId()),
+        0
+    ) + 1;
+    hotelStore.hozzaadFoglalast(id, ...adatok);
+    uritUrlap();
     siker.value = "A foglalást sikeresen rögzítettük.";
-    nev.value = "";
-    szobaszam.value = "";
-    vendegszam.value = 1;
-    erkezes.value = "";
-    tavozas.value = "";
     emit("reservation-added");
 }
 </script>
@@ -107,7 +154,7 @@ function rogzitFoglalast() {
 
         <form class="booking-form" @submit.prevent="rogzitFoglalast">
             <p class="eyebrow">Gyors ügyintézés</p>
-            <h2 id="booking-title">Új foglalás</h2>
+            <h2 id="booking-title">{{ reservationToEdit ? "Foglalás módosítása" : "Új foglalás" }}</h2>
             <p class="form-hint">Minden mező kitöltése kötelező.</p>
 
             <label>
@@ -152,7 +199,19 @@ function rogzitFoglalast() {
             <p v-if="hiba" class="form-message error" role="alert">{{ hiba }}</p>
             <p v-if="siker" class="form-message success" role="status">{{ siker }}</p>
 
-            <button type="submit" class="submit-booking">✓ Foglalás rögzítése</button>
+            <div class="form-actions">
+                <button type="submit" class="submit-booking">
+                    {{ reservationToEdit ? "Módosítás mentése" : "✓ Foglalás rögzítése" }}
+                </button>
+                <button
+                    v-if="reservationToEdit"
+                    type="button"
+                    class="cancel-edit"
+                    @click="emit('edit-cancelled')"
+                >
+                    Mégse
+                </button>
+            </div>
         </form>
     </section>
 </template>
@@ -283,6 +342,24 @@ function rogzitFoglalast() {
 
 .submit-booking:hover {
     background: #174b40;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.form-actions button {
+    flex: 1;
+}
+
+.cancel-edit {
+    min-height: 42px;
+    border: 1px solid #dce5e0;
+    border-radius: 6px;
+    background: white;
+    color: #52635d;
+    font-size: 0.85rem;
 }
 
 @media (max-width: 760px) {

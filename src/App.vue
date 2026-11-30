@@ -2,11 +2,13 @@
 import { computed, nextTick, ref } from "vue";
 import Rooms from "./components/Rooms.vue";
 import Foglalas from "./components/Foglalas.vue";
+import AktivFoglalasok from "./components/AktivFoglalasok.vue";
 import { useHotelStore } from "./state/store.js";
 
 const hotelStore = useHotelStore();
 const foglalasForm = ref(null);
 const kivalasztottSzoba = ref(null);
+const modositandoFoglalas = ref(null);
 
 const szobaszam = computed(() => hotelStore.szobak.length);
 const foglalasSzam = computed(() => hotelStore.foglalasok.length);
@@ -20,9 +22,21 @@ const szabadSzobak = computed(() => {
 });
 
 async function ujFoglalas(szam) {
+    modositandoFoglalas.value = null;
     kivalasztottSzoba.value = szam;
     await nextTick();
     foglalasForm.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function foglalasModositasa(foglalas) {
+    kivalasztottSzoba.value = null;
+    modositandoFoglalas.value = foglalas;
+    await nextTick();
+    foglalasForm.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function foglalasTorlese(id) {
+    hotelStore.torolFoglalast(id);
 }
 
 </script>
@@ -37,7 +51,7 @@ async function ujFoglalas(szam) {
                 
                 <div class="py-2  d-flex gap-4">
                     <a href="#szobak">Szobák</a>
-                    <a href="#foglalas">Foglalások</a>
+                    <a href="#aktiv-foglalasok">Foglalások</a>
                     <a href="#foglalas" class="ujFoglalas">+ Új Foglalás</a>
                 </div>
             </div>
@@ -73,10 +87,17 @@ async function ujFoglalas(szam) {
         <div id="szobak">
             <Rooms @book-room="ujFoglalas" />
         </div>
+        <AktivFoglalasok
+            @edit-reservation="foglalasModositasa"
+            @delete-reservation="foglalasTorlese"
+        />
         <div ref="foglalasForm">
             <Foglalas
                 :initial-room-number="kivalasztottSzoba"
+                :reservation-to-edit="modositandoFoglalas"
                 @reservation-added="kivalasztottSzoba = null"
+                @reservation-updated="modositandoFoglalas = null"
+                @edit-cancelled="modositandoFoglalas = null"
             />
         </div>
     </main>
