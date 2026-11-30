@@ -23,11 +23,6 @@ export const useHotelStore = defineStore("hotel", {
         ],
     }),
     actions: {
-        hozzaadSzobat(szam, tipus, ferohely, ar) {
-            const szoba = new Szoba(szam, tipus, ferohely, ar);
-            this.szobak.push(szoba);
-            return szoba;
-        },
         torolSzobat(szam) {
             const eredetiHossz = this.szobak.length;
             this.szobak = this.szobak.filter((szoba) => szoba.getSzam() !== szam);
