@@ -1,18 +1,12 @@
 <script setup>
 import { computed, ref } from "vue";
+import { useToday } from "../composables/useToday.js";
 import { useHotelStore } from "../state/store.js";
 
 const emit = defineEmits(["edit-reservation", "delete-reservation"]);
 const hotelStore = useHotelStore();
+const maiDatum = useToday();
 const keresesiSzoveg = ref("");
-
-function maiDatum() {
-    const ma = new Date();
-    const ev = ma.getFullYear();
-    const honap = String(ma.getMonth() + 1).padStart(2, "0");
-    const nap = String(ma.getDate()).padStart(2, "0");
-    return `${ev}-${honap}-${nap}`;
-}
 
 function datumFormazasa(datum) {
     const [ev, honap, nap] = datum.split("-").map(Number);
@@ -28,7 +22,7 @@ const aktivFoglalasok = computed(() => {
 
     return hotelStore.foglalasok
         .filter((foglalas) =>
-            foglalas.getTavozas() > maiDatum()
+            foglalas.getTavozas() > maiDatum.value
             && foglalas.getNev().toLocaleLowerCase("hu-HU").includes(keresettNev)
         )
         .sort((a, b) => a.getErkezes().localeCompare(b.getErkezes()));
@@ -103,7 +97,9 @@ function foglalasTorlese(foglalas) {
                                     :aria-label="`${foglalas.getNev()} foglalásának törlése`"
                                     @click="foglalasTorlese(foglalas)"
                                 >
-                                    ♜
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                                        <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                                    </svg>
                                 </button>
                             </div>
                         </td>
@@ -249,6 +245,15 @@ td {
     background: white;
     font-size: 1rem;
     cursor: pointer;
+}
+
+.action-button svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
 }
 
 .edit-button {

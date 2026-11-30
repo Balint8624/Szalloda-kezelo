@@ -1,9 +1,11 @@
 <script setup>
 import { computed, ref } from "vue";
+import { useToday } from "../composables/useToday.js";
 import { useHotelStore } from "../state/store.js";
 
 const emit = defineEmits(["book-room"]);
 const hotelStore = useHotelStore();
+const maiDatum = useToday();
 
 const erkezes = ref("");
 const tavozas = ref("");
@@ -15,14 +17,15 @@ const tipusok = computed(() => [
 ]);
 
 function szabad(szoba) {
-    if (!erkezes.value || !tavozas.value) {
-        return true;
-    }
-
     return !hotelStore.foglalasok.some((foglalas) =>
         foglalas.getSzobaszam() === szoba.getSzam()
-        && foglalas.getErkezes() < tavozas.value
-        && foglalas.getTavozas() > erkezes.value
+        && (
+            erkezes.value && tavozas.value
+                ? foglalas.getErkezes() < tavozas.value
+                    && foglalas.getTavozas() > erkezes.value
+                : foglalas.getErkezes() <= maiDatum.value
+                    && foglalas.getTavozas() > maiDatum.value
+        )
     );
 }
 
@@ -65,7 +68,12 @@ const szurtSzobak = computed(() => hotelStore.szobak.filter((szoba) => {
         </div>
 
         <div v-if="szurtSzobak.length" class="room-grid">
-            <article v-for="szoba in szurtSzobak" :key="szoba.getSzam()" class="room-card">
+            <article
+                v-for="szoba in szurtSzobak"
+                :key="szoba.getSzam()"
+                class="room-card"
+                :class="{ occupied: !szabad(szoba) }"
+            >
                 <div class="room-card-top">
                     <span class="room-icon" aria-hidden="true">⌂</span>
                     <span class="room-status" :class="{ occupied: !szabad(szoba) }">
@@ -184,6 +192,10 @@ const szurtSzobak = computed(() => hotelStore.szobak.filter((szoba) => {
     box-shadow: 0 3px 12px rgb(23 63 54 / 5%);
 }
 
+.room-card.occupied {
+    border-top-color: #c65a52;
+}
+
 .room-card-top {
     display: flex;
     align-items: center;
@@ -199,6 +211,11 @@ const szurtSzobak = computed(() => hotelStore.szobak.filter((szoba) => {
     border-radius: 10px;
     background: #e8f2ef;
     color: #27775e;
+}
+
+.room-card.occupied .room-icon {
+    background: #f9e9e6;
+    color: #a64c3c;
 }
 
 .room-status {

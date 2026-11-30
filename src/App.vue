@@ -3,9 +3,11 @@ import { computed, nextTick, ref } from "vue";
 import Rooms from "./components/Rooms.vue";
 import Foglalas from "./components/Foglalas.vue";
 import AktivFoglalasok from "./components/AktivFoglalasok.vue";
+import { useToday } from "./composables/useToday.js";
 import { useHotelStore } from "./state/store.js";
 
 const hotelStore = useHotelStore();
+const maiDatum = useToday();
 const foglalasForm = ref(null);
 const kivalasztottSzoba = ref(null);
 const modositandoFoglalas = ref(null);
@@ -13,11 +15,10 @@ const modositandoFoglalas = ref(null);
 const szobaszam = computed(() => hotelStore.szobak.length);
 const foglalasSzam = computed(() => hotelStore.foglalasok.length);
 const szabadSzobak = computed(() => {
-    const ma = new Date().toISOString().slice(0, 10);
     return hotelStore.szobak.filter((szoba) => !hotelStore.foglalasok.some((foglalas) =>
         foglalas.getSzobaszam() === szoba.getSzam()
-        && foglalas.getErkezes() <= ma
-        && foglalas.getTavozas() > ma
+        && foglalas.getErkezes() <= maiDatum.value
+        && foglalas.getTavozas() > maiDatum.value
     )).length;
 });
 

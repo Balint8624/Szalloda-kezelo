@@ -36,16 +36,19 @@ export const useHotelStore = defineStore("hotel", () => {
     }
 
     function modositFoglalast(id, nev, szobaszam, erkezes, tavozas, vendegszam) {
-        const foglalas = foglalasok.value.find((elem) => elem.getId() === id);
-        if (!foglalas) {
+        const index = foglalasok.value.findIndex((elem) => elem.getId() === id);
+        if (index === -1) {
             return false;
         }
 
-        foglalas.setNev(nev);
-        foglalas.setSzobaszam(szobaszam);
-        foglalas.setErkezes(erkezes);
-        foglalas.setTavozas(tavozas);
-        foglalas.setVedegszam(vendegszam);
+        foglalasok.value[index] = new Foglalas(
+            id,
+            nev,
+            szobaszam,
+            erkezes,
+            tavozas,
+            vendegszam
+        );
         return true;
     }
 
