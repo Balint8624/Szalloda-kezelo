@@ -1,7 +1,29 @@
 <script setup>
-import Filter from './components/Filter.vue';
-import Rooms from './components/Rooms.vue';
+import { computed, nextTick, ref } from "vue";
+import Rooms from "./components/Rooms.vue";
+import Foglalas from "./components/Foglalas.vue";
+import { useHotelStore } from "./state/store.js";
 
+const hotelStore = useHotelStore();
+const foglalasForm = ref(null);
+const kivalasztottSzoba = ref(null);
+
+const szobaszam = computed(() => hotelStore.szobak.length);
+const foglalasSzam = computed(() => hotelStore.foglalasok.length);
+const szabadSzobak = computed(() => {
+    const ma = new Date().toISOString().slice(0, 10);
+    return hotelStore.szobak.filter((szoba) => !hotelStore.foglalasok.some((foglalas) =>
+        foglalas.getSzobaszam() === szoba.getSzam()
+        && foglalas.getErkezes() <= ma
+        && foglalas.getTavozas() > ma
+    )).length;
+});
+
+async function ujFoglalas(szam) {
+    kivalasztottSzoba.value = szam;
+    await nextTick();
+    foglalasForm.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 </script>
 
@@ -10,13 +32,13 @@ import Rooms from './components/Rooms.vue';
         <nav class="navbar navhatter bg-body-tertiary">
             <div class="container-fluid d-flex justify-content-between">
                 <div>
-                    <a class="navbar-brand">Harmónia</a>
+                    <a class="navbar-brand" href="#">Harmónia</a>
                 </div>
                 
                 <div class="py-2  d-flex gap-4">
-                    <a href="">Szobák</a>
-                    <a href="">Foglalások</a>
-                    <a href="" class="ujFoglalas">+ Új Foglalás</a>
+                    <a href="#szobak">Szobák</a>
+                    <a href="#foglalas">Foglalások</a>
+                    <a href="#foglalas" class="ujFoglalas">+ Új Foglalás</a>
                 </div>
             </div>
         </nav>
@@ -30,17 +52,17 @@ import Rooms from './components/Rooms.vue';
 
             <div class="infok d-flex">
                 <div class="p-3 text-center border-end">
-                    <p class="fs-1">8</p>
+                    <p class="fs-1">{{ szobaszam }}</p>
                     <p>szoba</p>
                 </div>
 
                 <div class="p-3 text-center border-end">
-                    <p class="fs-1">5</p>
+                    <p class="fs-1">{{ foglalasSzam }}</p>
                     <p>foglalás</p>
                 </div>
 
                 <div class="p-3 text-center">
-                    <p class="fs-1">8</p>
+                    <p class="fs-1">{{ szabadSzobak }}</p>
                     <p>szabad <br>most</p>
                 </div>
             </div>
@@ -48,11 +70,15 @@ import Rooms from './components/Rooms.vue';
     </header>
 
     <main class="p-5">
-        <Filter />
-
-        <Rooms />
-    
-    
+        <div id="szobak">
+            <Rooms @book-room="ujFoglalas" />
+        </div>
+        <div ref="foglalasForm">
+            <Foglalas
+                :initial-room-number="kivalasztottSzoba"
+                @reservation-added="kivalasztottSzoba = null"
+            />
+        </div>
     </main>
 </template>
 
@@ -99,6 +125,23 @@ a {
     margin-right: 10%;
     height: fit-content;
     align-content: center;
+}
+
+@media (max-width: 760px) {
+    .focimhatter {
+        flex-direction: column;
+        gap: 24px;
+        padding: 32px 20px !important;
+    }
+
+    .infok {
+        width: fit-content;
+        margin-right: 0;
+    }
+
+    main {
+        padding: 24px 16px !important;
+    }
 }
 
 </style>

@@ -1,81 +1,279 @@
 <script setup>
+import { computed, ref } from "vue";
+import { useHotelStore } from "../state/store.js";
 
+const emit = defineEmits(["book-room"]);
+const hotelStore = useHotelStore();
+
+const erkezes = ref("");
+const tavozas = ref("");
+const tipus = ref("");
+const csakSzabad = ref(false);
+
+const tipusok = computed(() => [
+    ...new Set(hotelStore.szobak.map((szoba) => szoba.getTipus())),
+]);
+
+function szabad(szoba) {
+    if (!erkezes.value || !tavozas.value) {
+        return true;
+    }
+
+    return !hotelStore.foglalasok.some((foglalas) =>
+        foglalas.getSzobaszam() === szoba.getSzam()
+        && foglalas.getErkezes() < tavozas.value
+        && foglalas.getTavozas() > erkezes.value
+    );
+}
+
+const szurtSzobak = computed(() => hotelStore.szobak.filter((szoba) => {
+    const megfeleloTipus = !tipus.value || szoba.getTipus() === tipus.value;
+    return megfeleloTipus && (!csakSzabad.value || szabad(szoba));
+}));
 </script>
 
 <template>
-    <section>
-        <div class="container">
-            <div class="card room-card shadow-sm">
-                <div class="card-body p-2">
-
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <div class="room-icon"></div>
-                        <span class="room-status">● Szabad</span>
-                    </div>
-
-                    <div class="room-type mb-1">EGYÁGYAS</div>
-
-                    <h6 class="mb-2">101. szoba</h6>
-
-                    <div class="d-flex justify-content-between align-items-center text-secondary mb-2"
-                        style="font-size: 9px;">
-                        <span>{{ }} fő</span>
-                        <span>{{ }} Ft / éj</span>
-                    </div>
-
-                    <a href="#" class="btn btn-sm w-100">
-                        Szoba foglalása
-                    </a>
-
-                </div>
-            </div>
+    <section class="rooms-section" aria-labelledby="rooms-title">
+        <div class="rooms-heading">
+            <p class="eyebrow">Áttekintés</p>
+            <h2 id="rooms-title">Szobák elérhetősége</h2>
+            <p>Válasszon időszakot a pontos foglaltság megtekintéséhez.</p>
         </div>
+
+        <div class="room-filters">
+            <label>
+                <span>Érkezés</span>
+                <input v-model="erkezes" type="date">
+            </label>
+            <label>
+                <span>Távozás</span>
+                <input v-model="tavozas" type="date" :min="erkezes || undefined">
+            </label>
+            <label>
+                <span>Szobatípus</span>
+                <select v-model="tipus">
+                    <option value="">Mindegyik</option>
+                    <option v-for="szobatipus in tipusok" :key="szobatipus" :value="szobatipus">
+                        {{ szobatipus }}
+                    </option>
+                </select>
+            </label>
+            <label class="available-filter">
+                <input v-model="csakSzabad" type="checkbox">
+                <span>Csak szabad szobák</span>
+            </label>
+        </div>
+
+        <div v-if="szurtSzobak.length" class="room-grid">
+            <article v-for="szoba in szurtSzobak" :key="szoba.getSzam()" class="room-card">
+                <div class="room-card-top">
+                    <span class="room-icon" aria-hidden="true">⌂</span>
+                    <span class="room-status" :class="{ occupied: !szabad(szoba) }">
+                        {{ szabad(szoba) ? "● Szabad" : "● Foglalt" }}
+                    </span>
+                </div>
+                <p class="room-type">{{ szoba.getTipus() }}</p>
+                <h3>{{ szoba.getSzam() }}. szoba</h3>
+                <div class="room-details">
+                    <span>{{ szoba.getFerohely() }} fő</span>
+                    <span>{{ szoba.getAr().toLocaleString("hu-HU") }} Ft / éj</span>
+                </div>
+                <button
+                    class="book-room-button"
+                    type="button"
+                    :disabled="!szabad(szoba)"
+                    @click="emit('book-room', szoba.getSzam())"
+                >
+                    Szoba foglalása
+                </button>
+            </article>
+        </div>
+        <p v-else class="empty-rooms">Nincs a szűrésnek megfelelő szoba.</p>
     </section>
 </template>
 
 <style scoped>
+.rooms-section {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.rooms-heading {
+    margin-bottom: 24px;
+}
+
+.rooms-heading h2 {
+    margin: 0 0 8px;
+    color: #173f36;
+    font-size: 1.8rem;
+}
+
+.rooms-heading > p:last-child {
+    margin: 0;
+    color: #71817c;
+    font-size: 0.95rem;
+}
+
+.eyebrow,
+.room-type {
+    color: #bf813c;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+}
+
+.room-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr)) auto;
+    gap: 16px;
+    align-items: end;
+    margin-bottom: 24px;
+    padding: 18px;
+    border: 1px solid #e1e9e5;
+    border-radius: 14px;
+    background: white;
+}
+
+.room-filters label:not(.available-filter) {
+    display: grid;
+    gap: 6px;
+    color: #52635d;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.room-filters input[type="date"],
+.room-filters select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #dce5e0;
+    border-radius: 7px;
+    background: #fff;
+    color: #25443d;
+}
+
+.available-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 11px;
+    color: #52635d;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
 
 .room-card {
-    width: 200px;
-    border: 1px solid #dce8e2;
-    border-top: 3px solid #27866d;
-    border-radius: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e1e9e5;
+    border-top: 3px solid #329477;
+    border-radius: 13px;
+    background: white;
+    box-shadow: 0 3px 12px rgb(23 63 54 / 5%);
+}
+
+.room-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
 }
 
 .room-icon {
-    width: 30px;
-    height: 30px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 10px;
     background: #e8f2ef;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    color: #27775e;
 }
 
 .room-status {
+    padding: 5px 8px;
+    border-radius: 20px;
     background: #e2f3eb;
     color: #27775e;
-    font-size: 9px;
-    border-radius: 20px;
-    padding: 5px 8px;
+    font-size: 0.68rem;
+}
+
+.room-status.occupied {
+    background: #f9e9e6;
+    color: #a64c3c;
 }
 
 .room-type {
-    color: #d68a35;
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 1px;
+    margin: 0 0 3px;
 }
 
-.room-card .btn {
+.room-card h3 {
+    margin: 0 0 14px;
+    color: #263d36;
+    font-size: 1.05rem;
+}
+
+.room-details {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 13px;
+    color: #71817c;
+    font-size: 0.72rem;
+}
+
+.book-room-button {
+    width: 100%;
+    padding: 9px;
+    border: 0;
+    border-radius: 6px;
     background: #205e50;
     color: white;
-    font-size: 11px;
+    font-size: 0.8rem;
 }
 
-.room-card .btn:hover {
+.book-room-button:hover:not(:disabled) {
     background: #174b40;
-    color: white;
 }
 
+.book-room-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.empty-rooms {
+    padding: 22px;
+    border-radius: 10px;
+    background: white;
+    color: #71817c;
+    text-align: center;
+}
+
+@media (max-width: 850px) {
+    .room-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .room-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .room-grid,
+    .room-filters {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
