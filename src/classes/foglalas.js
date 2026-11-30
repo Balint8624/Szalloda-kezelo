@@ -13,6 +13,19 @@ export default class foglalas {
         this.setErkezes(erkezes)
         this.setTavozas(tavozas)
         this.setVedegszam(vendegszam)
+
+        this.setId = this.setId.bind(this)
+        this.setNev = this.setNev.bind(this)
+        this.setSzobaszam = this.setSzobaszam.bind(this)
+        this.setErkezes = this.setErkezes.bind(this)
+        this.setTavozas = this.setTavozas.bind(this)
+        this.setVedegszam = this.setVedegszam.bind(this)
+        this.getId = this.getId.bind(this)
+        this.getNev = this.getNev.bind(this)
+        this.getSzobaszam = this.getSzobaszam.bind(this)
+        this.getErkezes = this.getErkezes.bind(this)
+        this.getTavozas = this.getTavozas.bind(this)
+        this.getVedegszam = this.getVedegszam.bind(this)
     }
 
     
