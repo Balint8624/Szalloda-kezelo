@@ -75,7 +75,7 @@ function foglalasTorlese(foglalas) {
                         </td>
                         <td class="date-range">
                             {{ datumFormazasa(foglalas.getErkezes()) }}
-                            <span aria-hidden="true">→</span>
+                            <span aria-hidden="true">-</span>
                             {{ datumFormazasa(foglalas.getTavozas()) }}
                         </td>
                         <td>{{ foglalas.getVedegszam() }}</td>
